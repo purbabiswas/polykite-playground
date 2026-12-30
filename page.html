@@ -1,0 +1,220 @@
+<title>Polykite Playground</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Build patches, coronas and supertiles from hat, turtle, hare and squirrel polykites on the kite grid.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one-screen workbench. Kite-grid board on the left, instrument panel on the right; stacked on phones. */
+:root {
+  --bg: #eef1f3; --panel: #fbfcfc; --ink: #17222c; --muted: #5a6875; --rule: #d4dbe0; --grid: #c9d3da;
+  --accent: #1f5f8b; --accent-ink: #ffffff; --warn: #b4472e;
+  --hat: #8fbfe3; --hat-m: #2f6a99; --turtle: #f0c56a; --turtle-m: #a87a1c;
+  --hare: #9fd19a; --hare-m: #3f8a43; --red: #ec9c83; --red-m: #b04a30; --gray: #bdbad0; --gray-m: #5f5a80;
+  --custom: #d9b6e4; --custom-m: #8a4f9c; --edge: #17222c; --sel: #e0542b;
+  --r0: #17222c; --r1: #2f6a99; --r2: #4f93c4; --r3: #84b8db; --r4: #b8d6ea; --r5: #dbe9f2; --r6: #eef4f8; --rout: #e6e9ec;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1418; --panel: #151c22; --ink: #e3e9ee; --muted: #93a1ad; --rule: #26313a; --grid: #222c34;
+  --accent: #6fb0e0; --accent-ink: #0d1318; --warn: #f08a6c;
+  --hat: #5f93bb; --hat-m: #a9d2f0; --turtle: #c99a3c; --turtle-m: #f4d58e; --hare: #6aa766; --hare-m: #b8e6b3;
+  --red: #c06e56; --red-m: #f5b7a2; --gray: #7c7898; --gray-m: #d3d0e6; --custom: #9f78ad; --custom-m: #e5c9ee;
+  --edge: #0b0f12; --sel: #ff7a4f;
+  --r0: #f1f5f8; --r1: #a9d2f0; --r2: #6fb0e0; --r3: #4a86b3; --r4: #33658c; --r5: #26496a; --r6: #1d3650; --rout: #1b2329;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1418; --panel: #151c22; --ink: #e3e9ee; --muted: #93a1ad; --rule: #26313a; --grid: #222c34;
+  --accent: #6fb0e0; --accent-ink: #0d1318; --warn: #f08a6c;
+  --hat: #5f93bb; --hat-m: #a9d2f0; --turtle: #c99a3c; --turtle-m: #f4d58e; --hare: #6aa766; --hare-m: #b8e6b3;
+  --red: #c06e56; --red-m: #f5b7a2; --gray: #7c7898; --gray-m: #d3d0e6; --custom: #9f78ad; --custom-m: #e5c9ee;
+  --edge: #0b0f12; --sel: #ff7a4f;
+  --r0: #f1f5f8; --r1: #a9d2f0; --r2: #6fb0e0; --r3: #4a86b3; --r4: #33658c; --r5: #26496a; --r6: #1d3650; --rout: #1b2329;
+  color-scheme: dark; }
+
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--body); margin: 0; }
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px 16px; gap: 12px; box-sizing: border-box; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+h1 { font: 700 1.55rem/1.1 var(--display); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+h1 span { color: var(--accent); }
+.byline { color: var(--muted); font-size: 0.85rem; margin: 0; }
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 12px; min-height: 0; }
+.stage { position: relative; min-height: 0; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--panel); }
+#board { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+.zoom { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+.modes { position: absolute; left: 10px; top: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.modes button { pointer-events: auto; }
+aside { overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+section { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+h2 { font: 600 0.72rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin: 0; }
+p { margin: 0; }
+.muted { color: var(--muted); font-size: 0.84rem; }
+button { font: 500 0.86rem var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 7px; padding: 6px 10px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.palette { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.toolbtn { display: flex; align-items: center; gap: 8px; text-align: left; padding: 6px 8px; }
+.toolbtn svg { width: 34px; height: 34px; flex: none; --sw: 0.3; }
+.toolbtn span { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.toolbtn small { font: 400 0.72rem var(--mono); opacity: 0.75; }
+.toolbtn[aria-pressed="true"] svg .edge { stroke: var(--accent-ink); }
+.orient { font: 500 0.82rem var(--mono); color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stats div { display: flex; flex-direction: column; }
+.stats b { font: 600 1.15rem var(--mono); font-variant-numeric: tabular-nums; }
+.stats span { font-size: 0.74rem; color: var(--muted); }
+.kv { display: flex; justify-content: space-between; gap: 8px; font-size: 0.86rem; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+th { text-align: left; font: 500 0.7rem var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border-bottom: 1px solid var(--rule); padding: 4px 0; }
+td { padding: 4px 0; border-bottom: 1px solid var(--rule); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+label { font-size: 0.86rem; display: flex; align-items: center; gap: 6px; }
+input[type=range] { flex: 1; accent-color: var(--accent); }
+input[type=text], textarea { font: 0.86rem var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 7px; padding: 6px 8px; width: 100%; box-sizing: border-box; }
+textarea { font-family: var(--mono); font-size: 0.72rem; height: 90px; }
+.note { border-left: 3px solid var(--accent); padding-left: 10px; font-size: 0.84rem; }
+#board-info { position: absolute; left: 10px; top: 96px; max-width: calc(100% - 20px); margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; font-size: 0.82rem; box-sizing: border-box; }
+#board-info span { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }
+@media (min-width: 761px) { #board-info { top: 52px; } }
+#toast { position: absolute; left: 10px; right: 10px; bottom: 56px; margin: 0 auto; max-width: 420px; background: var(--ink); color: var(--bg); padding: 8px 12px; border-radius: 8px; font-size: 0.86rem; text-align: center; }
+footer { font-size: 0.78rem; color: var(--muted); }
+footer a { color: var(--accent); }
+
+/* board */
+#board { --sw: 0.1; }
+.grid { fill: none; stroke: var(--grid); stroke-width: calc(var(--sw) * 0.6); }
+.tile .fill, .ghost .fill { stroke-width: calc(var(--sw) * 0.4); }
+.edge { fill: none; stroke: var(--edge); stroke-width: var(--sw); stroke-linecap: round; }
+.c-hat .fill { fill: var(--hat); stroke: var(--hat); } .c-hat .mir .fill, .c-hat.mir .fill { fill: var(--hat-m); stroke: var(--hat-m); }
+.c-turtle .fill { fill: var(--turtle); stroke: var(--turtle); } .c-turtle .mir .fill, .c-turtle.mir .fill { fill: var(--turtle-m); stroke: var(--turtle-m); }
+.c-hare .fill { fill: var(--hare); stroke: var(--hare); } .c-hare .mir .fill, .c-hare.mir .fill { fill: var(--hare-m); stroke: var(--hare-m); }
+.c-red .fill { fill: var(--red); stroke: var(--red); } .c-red .mir .fill, .c-red.mir .fill { fill: var(--red-m); stroke: var(--red-m); }
+.c-gray .fill { fill: var(--gray); stroke: var(--gray); } .c-gray .mir .fill, .c-gray.mir .fill { fill: var(--gray-m); stroke: var(--gray-m); }
+.c-custom .fill, .c-super .fill { fill: var(--custom); stroke: var(--custom); } .c-custom.mir .fill, .c-super .mir .fill { fill: var(--custom-m); stroke: var(--custom-m); }
+.ring0 .fill { fill: var(--r0); stroke: var(--r0); } .ring1 .fill { fill: var(--r1); stroke: var(--r1); } .ring2 .fill { fill: var(--r2); stroke: var(--r2); }
+.ring3 .fill { fill: var(--r3); stroke: var(--r3); } .ring4 .fill { fill: var(--r4); stroke: var(--r4); } .ring5 .fill { fill: var(--r5); stroke: var(--r5); }
+.ring6 .fill { fill: var(--r6); stroke: var(--r6); } .ring-out .fill { fill: var(--rout); stroke: var(--rout); }
+.sw.ring1 { background: var(--r1); } .sw.ring2 { background: var(--r2); } .sw.ring3 { background: var(--r3); } .sw.ring4 { background: var(--r4); } .sw.ring5 { background: var(--r5); } .sw.ring6 { background: var(--r6); }
+.sel .edge { stroke: var(--sel); stroke-width: calc(var(--sw) * 2.4); }
+.ghost { opacity: 0.6; pointer-events: none; }
+.ghost.bad .fill { fill: var(--warn); stroke: var(--warn); }
+.draft .fill { fill: var(--accent); stroke: var(--accent); opacity: 0.55; }
+
+@media (max-width: 760px) {
+  html, body { height: auto; }
+  .app { height: auto; }
+  .work { grid-template-columns: 1fr; }
+  .stage { height: 62vh; min-height: 340px; }
+  aside { overflow: visible; }
+}
+</style>
+
+<div class="app">
+  <header>
+    <h1>Polykite <span>Playground</span></h1>
+    <p class="byline">Hats, turtles, hares and squirrels on the kite grid · Purba Biswas</p>
+  </header>
+  <div class="work">
+    <div class="stage">
+      <svg id="board" role="img" aria-label="Kite grid with placed polykite tiles">
+        <g id="g-grid"></g><g id="g-tiles"></g><g id="g-over"></g>
+      </svg>
+      <div class="modes" role="toolbar" aria-label="Mode">
+        <button type="button" data-mode="place">Place</button>
+        <button type="button" data-mode="select">Select</button>
+        <button type="button" data-mode="corona">Corona</button>
+        <button type="button" data-mode="erase">Erase</button>
+        <button type="button" data-mode="draw">Draw shape</button>
+      </div>
+      <div class="zoom">
+        <button type="button" id="zout" aria-label="Zoom out">−</button>
+        <button type="button" id="fit">Fit</button>
+        <button type="button" id="zin" aria-label="Zoom in">+</button>
+      </div>
+      <p id="board-info" role="status" hidden></p>
+      <p id="toast" role="status" hidden></p>
+    </div>
+
+    <aside>
+      <section>
+        <h2>Tiles</h2>
+        <div class="palette" id="palette"></div>
+        <div class="row">
+          <button type="button" id="rot" title="Rotate (R)">Rotate 60°</button>
+          <button type="button" id="flip" title="Mirror (F)">Mirror</button>
+          <span class="orient" id="orient"></span>
+        </div>
+        <p class="muted">Tap the board to drop the tile, then use Rotate or Mirror to turn the tile you just placed. The icon shows the current orientation. Drag to pan; pinch or scroll to zoom.</p>
+      </section>
+
+      <section>
+        <h2>Grow a patch</h2>
+        <label>Step <input type="range" id="radius" min="3" max="15" value="6"><span class="num" id="radius-out">6</span></label>
+        <label><input type="checkbox" id="homo"> Same handedness only (homochiral)</label>
+        <p class="muted">Grow tries every rotation. Mirror sets which hand is used when "same handedness only" is on.</p>
+        <label>Seed <input type="text" id="seed" inputmode="numeric" placeholder="random" aria-label="Random seed" style="width:9rem;flex:none"></label>
+        <div class="row"><button type="button" class="primary" id="grow">Grow</button><button type="button" id="undo">Undo</button><button type="button" id="clear">Clear</button></div>
+        <p class="muted">Each press extends the patch outward by one step, using a backtracking search with the selected tile. A finished patch is a valid local configuration; it does not prove the tile tiles the whole plane.</p>
+      </section>
+
+      <section>
+        <h2>Patch</h2>
+        <div class="stats">
+          <div><b id="stat-tiles">0</b><span>tiles</span></div>
+          <div><b id="stat-mir">0</b><span>mirror images</span></div>
+          <div><b id="stat-hand" style="font-size:.9rem">—</b><span>handedness</span></div>
+        </div>
+        <div class="row"><button type="button" id="copy-svg">Copy SVG</button></div>
+        <textarea id="svg-out" hidden aria-label="SVG export"></textarea>
+      </section>
+
+      <section>
+        <h2>Reproducibility</h2>
+        <p class="kv"><span>Patch fingerprint</span><b class="num" id="fingerprint">—</b></p>
+        <p class="kv"><span>Logged steps</span><b class="num" id="log-count">0</b></p>
+        <div id="runs"></div>
+        <div class="row"><button type="button" class="primary" id="copy-record">Copy record</button><button type="button" id="load-record">Load record</button></div>
+        <textarea id="record-io" aria-label="Record JSON" placeholder="Paste a saved record here, then press Load record."></textarea>
+        <p class="muted">The record holds every step with its seed and settings, the shapes used and the final tiles. Loading it replays the steps on an empty board and checks the fingerprint, so anyone can regenerate a reported patch.</p>
+      </section>
+
+      <section class="only m-select">
+        <h2>Supertile from selection</h2>
+        <p class="muted"><b class="num" id="sel-count">0</b> tiles selected. Tap tiles on the board to add or remove them.</p>
+        <div class="row"><button type="button" class="primary" id="save-super">Save as supertile</button><button type="button" id="del-sel">Delete selected</button></div>
+      </section>
+
+      <section class="only m-place m-select m-erase m-corona m-draw">
+        <h2>Supertiles</h2>
+        <div class="palette" id="supers"></div>
+        <p class="muted" id="supers-empty">None yet. Use Select mode to group tiles into a supertile.</p>
+        <button type="button" id="fill">Fill lattice from last 3 copies</button>
+        <p class="muted">Place three copies of a supertile in the same orientation; the fill repeats it on the lattice they span. Use it to test periodic tilings, such as the six-hare supertile.</p>
+      </section>
+
+      <section class="only m-corona">
+        <h2>Coronas</h2>
+        <div id="corona-out"></div>
+      </section>
+
+      <section class="only m-draw">
+        <h2>Draw a new polykite</h2>
+        <p class="muted">Tap kites to add or remove them. <b class="num" id="draft-count">0</b> kites.</p>
+        <input type="text" id="shape-name" placeholder="Name, e.g. Anti-hare variant" aria-label="Shape name">
+        <div class="row"><button type="button" class="primary" id="save-shape">Save shape</button><button type="button" id="clear-draft">Clear</button></div>
+      </section>
+
+      <section>
+        <h2>About the shapes</h2>
+        <p class="note">Each polykite was matched to the boundary vertex-degree cycle in Table 1 of Jungck &amp; Biswas (2025). Every cycle has exactly one match among all polykites up to 10 kites: red squirrel 6, gray squirrel 7, hat 8, hare 9, turtle 10.</p>
+        <footer>Hat and turtle: Smith, Myers, Kaplan &amp; Goodman-Strauss (2024). Analysis: <a href="https://doi.org/10.3390/math13182982" target="_blank" rel="noopener">Jungck &amp; Biswas, <i>Mathematics</i> 13 (2025) 2982</a>. MIT License.</footer>
+      </section>
+    </aside>
+  </div>
+</div>

@@ -40,6 +40,7 @@ To edit, change the files in `src/` and run `python3 build.py`, which rebuilds `
 ## Authorship and funding
 
 Polykite Playground is free, open-source software: anyone may use, share and modify it under the MIT license. It was developed independently by Purba Biswas (ORCID [0009-0001-2026-4228](https://orcid.org/0009-0001-2026-4228)), outside any funded research project and outside her teaching duties, and received no external or university research funding. Parts of the code were written with the help of an AI assistant (Claude, Anthropic); the research design, shape analysis and feature choices are the author's.
+
 ## License
 
 MIT. See `LICENSE`. If you use this tool in research, please cite it using `CITATION.cff`.
