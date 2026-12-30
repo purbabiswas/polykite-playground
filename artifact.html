@@ -1,0 +1,925 @@
+<title>Polykite Playground</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Build patches, coronas and supertiles from hat, turtle, hare and squirrel polykites on the kite grid.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one-screen workbench. Kite-grid board on the left, instrument panel on the right; stacked on phones. */
+:root {
+  --bg: #eef1f3; --panel: #fbfcfc; --ink: #17222c; --muted: #5a6875; --rule: #d4dbe0; --grid: #c9d3da;
+  --accent: #1f5f8b; --accent-ink: #ffffff; --warn: #b4472e;
+  --hat: #8fbfe3; --hat-m: #2f6a99; --turtle: #f0c56a; --turtle-m: #a87a1c;
+  --hare: #9fd19a; --hare-m: #3f8a43; --red: #ec9c83; --red-m: #b04a30; --gray: #bdbad0; --gray-m: #5f5a80;
+  --custom: #d9b6e4; --custom-m: #8a4f9c; --edge: #17222c; --sel: #e0542b;
+  --r0: #17222c; --r1: #2f6a99; --r2: #4f93c4; --r3: #84b8db; --r4: #b8d6ea; --r5: #dbe9f2; --r6: #eef4f8; --rout: #e6e9ec;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1418; --panel: #151c22; --ink: #e3e9ee; --muted: #93a1ad; --rule: #26313a; --grid: #222c34;
+  --accent: #6fb0e0; --accent-ink: #0d1318; --warn: #f08a6c;
+  --hat: #5f93bb; --hat-m: #a9d2f0; --turtle: #c99a3c; --turtle-m: #f4d58e; --hare: #6aa766; --hare-m: #b8e6b3;
+  --red: #c06e56; --red-m: #f5b7a2; --gray: #7c7898; --gray-m: #d3d0e6; --custom: #9f78ad; --custom-m: #e5c9ee;
+  --edge: #0b0f12; --sel: #ff7a4f;
+  --r0: #f1f5f8; --r1: #a9d2f0; --r2: #6fb0e0; --r3: #4a86b3; --r4: #33658c; --r5: #26496a; --r6: #1d3650; --rout: #1b2329;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1418; --panel: #151c22; --ink: #e3e9ee; --muted: #93a1ad; --rule: #26313a; --grid: #222c34;
+  --accent: #6fb0e0; --accent-ink: #0d1318; --warn: #f08a6c;
+  --hat: #5f93bb; --hat-m: #a9d2f0; --turtle: #c99a3c; --turtle-m: #f4d58e; --hare: #6aa766; --hare-m: #b8e6b3;
+  --red: #c06e56; --red-m: #f5b7a2; --gray: #7c7898; --gray-m: #d3d0e6; --custom: #9f78ad; --custom-m: #e5c9ee;
+  --edge: #0b0f12; --sel: #ff7a4f;
+  --r0: #f1f5f8; --r1: #a9d2f0; --r2: #6fb0e0; --r3: #4a86b3; --r4: #33658c; --r5: #26496a; --r6: #1d3650; --rout: #1b2329;
+  color-scheme: dark; }
+
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--body); margin: 0; }
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px 16px; gap: 12px; box-sizing: border-box; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+h1 { font: 700 1.55rem/1.1 var(--display); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+h1 span { color: var(--accent); }
+.byline { color: var(--muted); font-size: 0.85rem; margin: 0; }
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 12px; min-height: 0; }
+.stage { position: relative; min-height: 0; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--panel); }
+#board { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+.zoom { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+.modes { position: absolute; left: 10px; top: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.modes button { pointer-events: auto; }
+aside { overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+section { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+h2 { font: 600 0.72rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin: 0; }
+p { margin: 0; }
+.muted { color: var(--muted); font-size: 0.84rem; }
+button { font: 500 0.86rem var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 7px; padding: 6px 10px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.palette { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.toolbtn { display: flex; align-items: center; gap: 8px; text-align: left; padding: 6px 8px; }
+.toolbtn svg { width: 34px; height: 34px; flex: none; --sw: 0.3; }
+.toolbtn span { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.toolbtn small { font: 400 0.72rem var(--mono); opacity: 0.75; }
+.toolbtn[aria-pressed="true"] svg .edge { stroke: var(--accent-ink); }
+.orient { font: 500 0.82rem var(--mono); color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stats div { display: flex; flex-direction: column; }
+.stats b { font: 600 1.15rem var(--mono); font-variant-numeric: tabular-nums; }
+.stats span { font-size: 0.74rem; color: var(--muted); }
+.kv { display: flex; justify-content: space-between; gap: 8px; font-size: 0.86rem; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+th { text-align: left; font: 500 0.7rem var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border-bottom: 1px solid var(--rule); padding: 4px 0; }
+td { padding: 4px 0; border-bottom: 1px solid var(--rule); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+label { font-size: 0.86rem; display: flex; align-items: center; gap: 6px; }
+input[type=range] { flex: 1; accent-color: var(--accent); }
+input[type=text], textarea { font: 0.86rem var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 7px; padding: 6px 8px; width: 100%; box-sizing: border-box; }
+textarea { font-family: var(--mono); font-size: 0.72rem; height: 90px; }
+.note { border-left: 3px solid var(--accent); padding-left: 10px; font-size: 0.84rem; }
+#board-info { position: absolute; left: 10px; top: 96px; max-width: calc(100% - 20px); margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; font-size: 0.82rem; box-sizing: border-box; }
+#board-info span { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }
+@media (min-width: 761px) { #board-info { top: 52px; } }
+#toast { position: absolute; left: 10px; right: 10px; bottom: 56px; margin: 0 auto; max-width: 420px; background: var(--ink); color: var(--bg); padding: 8px 12px; border-radius: 8px; font-size: 0.86rem; text-align: center; }
+footer { font-size: 0.78rem; color: var(--muted); }
+footer a { color: var(--accent); }
+
+/* board */
+#board { --sw: 0.1; }
+.grid { fill: none; stroke: var(--grid); stroke-width: calc(var(--sw) * 0.6); }
+.tile .fill, .ghost .fill { stroke-width: calc(var(--sw) * 0.4); }
+.edge { fill: none; stroke: var(--edge); stroke-width: var(--sw); stroke-linecap: round; }
+.c-hat .fill { fill: var(--hat); stroke: var(--hat); } .c-hat .mir .fill, .c-hat.mir .fill { fill: var(--hat-m); stroke: var(--hat-m); }
+.c-turtle .fill { fill: var(--turtle); stroke: var(--turtle); } .c-turtle .mir .fill, .c-turtle.mir .fill { fill: var(--turtle-m); stroke: var(--turtle-m); }
+.c-hare .fill { fill: var(--hare); stroke: var(--hare); } .c-hare .mir .fill, .c-hare.mir .fill { fill: var(--hare-m); stroke: var(--hare-m); }
+.c-red .fill { fill: var(--red); stroke: var(--red); } .c-red .mir .fill, .c-red.mir .fill { fill: var(--red-m); stroke: var(--red-m); }
+.c-gray .fill { fill: var(--gray); stroke: var(--gray); } .c-gray .mir .fill, .c-gray.mir .fill { fill: var(--gray-m); stroke: var(--gray-m); }
+.c-custom .fill, .c-super .fill { fill: var(--custom); stroke: var(--custom); } .c-custom.mir .fill, .c-super .mir .fill { fill: var(--custom-m); stroke: var(--custom-m); }
+.ring0 .fill { fill: var(--r0); stroke: var(--r0); } .ring1 .fill { fill: var(--r1); stroke: var(--r1); } .ring2 .fill { fill: var(--r2); stroke: var(--r2); }
+.ring3 .fill { fill: var(--r3); stroke: var(--r3); } .ring4 .fill { fill: var(--r4); stroke: var(--r4); } .ring5 .fill { fill: var(--r5); stroke: var(--r5); }
+.ring6 .fill { fill: var(--r6); stroke: var(--r6); } .ring-out .fill { fill: var(--rout); stroke: var(--rout); }
+.sw.ring1 { background: var(--r1); } .sw.ring2 { background: var(--r2); } .sw.ring3 { background: var(--r3); } .sw.ring4 { background: var(--r4); } .sw.ring5 { background: var(--r5); } .sw.ring6 { background: var(--r6); }
+.sel .edge { stroke: var(--sel); stroke-width: calc(var(--sw) * 2.4); }
+.ghost { opacity: 0.6; pointer-events: none; }
+.ghost.bad .fill { fill: var(--warn); stroke: var(--warn); }
+.draft .fill { fill: var(--accent); stroke: var(--accent); opacity: 0.55; }
+
+@media (max-width: 760px) {
+  html, body { height: auto; }
+  .app { height: auto; }
+  .work { grid-template-columns: 1fr; }
+  .stage { height: 62vh; min-height: 340px; }
+  aside { overflow: visible; }
+}
+</style>
+
+<div class="app">
+  <header>
+    <h1>Polykite <span>Playground</span></h1>
+    <p class="byline">Hats, turtles, hares and squirrels on the kite grid · Purba Biswas</p>
+  </header>
+  <div class="work">
+    <div class="stage">
+      <svg id="board" role="img" aria-label="Kite grid with placed polykite tiles">
+        <g id="g-grid"></g><g id="g-tiles"></g><g id="g-over"></g>
+      </svg>
+      <div class="modes" role="toolbar" aria-label="Mode">
+        <button type="button" data-mode="place">Place</button>
+        <button type="button" data-mode="select">Select</button>
+        <button type="button" data-mode="corona">Corona</button>
+        <button type="button" data-mode="erase">Erase</button>
+        <button type="button" data-mode="draw">Draw shape</button>
+      </div>
+      <div class="zoom">
+        <button type="button" id="zout" aria-label="Zoom out">−</button>
+        <button type="button" id="fit">Fit</button>
+        <button type="button" id="zin" aria-label="Zoom in">+</button>
+      </div>
+      <p id="board-info" role="status" hidden></p>
+      <p id="toast" role="status" hidden></p>
+    </div>
+
+    <aside>
+      <section>
+        <h2>Tiles</h2>
+        <div class="palette" id="palette"></div>
+        <div class="row">
+          <button type="button" id="rot" title="Rotate (R)">Rotate 60°</button>
+          <button type="button" id="flip" title="Mirror (F)">Mirror</button>
+          <span class="orient" id="orient"></span>
+        </div>
+        <p class="muted">Tap the board to drop the tile, then use Rotate or Mirror to turn the tile you just placed. The icon shows the current orientation. Drag to pan; pinch or scroll to zoom.</p>
+      </section>
+
+      <section>
+        <h2>Grow a patch</h2>
+        <label>Step <input type="range" id="radius" min="3" max="15" value="6"><span class="num" id="radius-out">6</span></label>
+        <label><input type="checkbox" id="homo"> Same handedness only (homochiral)</label>
+        <p class="muted">Grow tries every rotation. Mirror sets which hand is used when "same handedness only" is on.</p>
+        <label>Seed <input type="text" id="seed" inputmode="numeric" placeholder="random" aria-label="Random seed" style="width:9rem;flex:none"></label>
+        <div class="row"><button type="button" class="primary" id="grow">Grow</button><button type="button" id="undo">Undo</button><button type="button" id="clear">Clear</button></div>
+        <p class="muted">Each press extends the patch outward by one step, using a backtracking search with the selected tile. A finished patch is a valid local configuration; it does not prove the tile tiles the whole plane.</p>
+      </section>
+
+      <section>
+        <h2>Patch</h2>
+        <div class="stats">
+          <div><b id="stat-tiles">0</b><span>tiles</span></div>
+          <div><b id="stat-mir">0</b><span>mirror images</span></div>
+          <div><b id="stat-hand" style="font-size:.9rem">—</b><span>handedness</span></div>
+        </div>
+        <div class="row"><button type="button" id="copy-svg">Copy SVG</button></div>
+        <textarea id="svg-out" hidden aria-label="SVG export"></textarea>
+      </section>
+
+      <section>
+        <h2>Reproducibility</h2>
+        <p class="kv"><span>Patch fingerprint</span><b class="num" id="fingerprint">—</b></p>
+        <p class="kv"><span>Logged steps</span><b class="num" id="log-count">0</b></p>
+        <div id="runs"></div>
+        <div class="row"><button type="button" class="primary" id="copy-record">Copy record</button><button type="button" id="load-record">Load record</button></div>
+        <textarea id="record-io" aria-label="Record JSON" placeholder="Paste a saved record here, then press Load record."></textarea>
+        <p class="muted">The record holds every step with its seed and settings, the shapes used and the final tiles. Loading it replays the steps on an empty board and checks the fingerprint, so anyone can regenerate a reported patch.</p>
+      </section>
+
+      <section class="only m-select">
+        <h2>Supertile from selection</h2>
+        <p class="muted"><b class="num" id="sel-count">0</b> tiles selected. Tap tiles on the board to add or remove them.</p>
+        <div class="row"><button type="button" class="primary" id="save-super">Save as supertile</button><button type="button" id="del-sel">Delete selected</button></div>
+      </section>
+
+      <section class="only m-place m-select m-erase m-corona m-draw">
+        <h2>Supertiles</h2>
+        <div class="palette" id="supers"></div>
+        <p class="muted" id="supers-empty">None yet. Use Select mode to group tiles into a supertile.</p>
+        <button type="button" id="fill">Fill lattice from last 3 copies</button>
+        <p class="muted">Place three copies of a supertile in the same orientation; the fill repeats it on the lattice they span. Use it to test periodic tilings, such as the six-hare supertile.</p>
+      </section>
+
+      <section class="only m-corona">
+        <h2>Coronas</h2>
+        <div id="corona-out"></div>
+      </section>
+
+      <section class="only m-draw">
+        <h2>Draw a new polykite</h2>
+        <p class="muted">Tap kites to add or remove them. <b class="num" id="draft-count">0</b> kites.</p>
+        <input type="text" id="shape-name" placeholder="Name, e.g. Anti-hare variant" aria-label="Shape name">
+        <div class="row"><button type="button" class="primary" id="save-shape">Save shape</button><button type="button" id="clear-draft">Clear</button></div>
+      </section>
+
+      <section>
+        <h2>About the shapes</h2>
+        <p class="note">Each polykite was matched to the boundary vertex-degree cycle in Table 1 of Jungck &amp; Biswas (2025). Every cycle has exactly one match among all polykites up to 10 kites: red squirrel 6, gray squirrel 7, hat 8, hare 9, turtle 10.</p>
+        <footer>Hat and turtle: Smith, Myers, Kaplan &amp; Goodman-Strauss (2024). Analysis: <a href="https://doi.org/10.3390/math13182982" target="_blank" rel="noopener">Jungck &amp; Biswas, <i>Mathematics</i> 13 (2025) 2982</a>. MIT License.</footer>
+      </section>
+    </aside>
+  </div>
+</div>
+<script>
+/* ---------- Kite-grid geometry (deltoidal trihexagonal tiling) ----------
+   Hex centers sit on the lattice c(i,j) = (3i, sqrt3*i + 2*sqrt3*j).
+   Each hex holds 6 kites; kite k points toward angle 60k degrees.
+   A kite has vertices: hex center, edge midpoint (r = sqrt3, angle 60k-30),
+   hex vertex (r = 2, angle 60k), edge midpoint (r = sqrt3, angle 60k+30).
+   Kite angles: 60 (center), 90, 120 (outer vertex), 90. */
+const S3 = Math.sqrt(3), DEG = Math.PI / 180;
+const hexC = (i, j) => [3 * i, S3 * i + 2 * S3 * j];
+const kkey = (i, j, k) => i + ',' + j + ',' + k;
+
+function kitePoly(i, j, k) {
+  const [cx, cy] = hexC(i, j);
+  const p = (r, a) => [cx + r * Math.cos(a * DEG), cy + r * Math.sin(a * DEG)];
+  return [[cx, cy], p(S3, 60 * k - 30), p(2, 60 * k), p(S3, 60 * k + 30)];
+}
+function kiteCen(i, j, k) {
+  const [cx, cy] = hexC(i, j);
+  return [cx + 1.25 * Math.cos(60 * k * DEG), cy + 1.25 * Math.sin(60 * k * DEG)];
+}
+function locateHex(x, y) {
+  let best = null, bd = Infinity;
+  const i0 = Math.round(x / 3);
+  for (let i = i0 - 1; i <= i0 + 1; i++) {
+    const j0 = Math.round((y - S3 * i) / (2 * S3));
+    for (let j = j0 - 1; j <= j0 + 1; j++) {
+      const [cx, cy] = hexC(i, j), d = (x - cx) ** 2 + (y - cy) ** 2;
+      if (d < bd) { bd = d; best = [i, j]; }
+    }
+  }
+  return best;
+}
+function locateKite(x, y) {
+  const [i, j] = locateHex(x, y), [cx, cy] = hexC(i, j);
+  const a = Math.atan2(y - cy, x - cx) / DEG;
+  return [i, j, ((Math.round(a / 60) % 6) + 6) % 6];
+}
+/* Grid symmetry: mirror in the x-axis (f) then rotate by 60r about the origin hex center. */
+function xformKite(i, j, k, r, f) {
+  let [x, y] = kiteCen(i, j, k);
+  if (f) y = -y;
+  const a = r * 60 * DEG, c = Math.cos(a), s = Math.sin(a);
+  return locateKite(x * c - y * s, x * s + y * c);
+}
+function normalize(kites) {
+  const l = kites.map(q => q.slice()).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+  const i0 = l[0][0], j0 = l[0][1];
+  const rel = l.map(([i, j, k]) => [i - i0, j - j0, k]);
+  return { rel, i0, j0, key: rel.map(q => q.join(',')).join(';') };
+}
+/* All distinct placements of a shape up to translation: 6 rotations x 2 reflections. */
+function buildOrients(kites) {
+  const out = [], seen = new Map();
+  for (let f = 0; f < 2; f++) for (let r = 0; r < 6; r++) {
+    const n = normalize(kites.map(([i, j, k]) => xformKite(i, j, k, r, f)));
+    if (seen.has(n.key)) continue;
+    const ci = Math.round(n.rel.reduce((s, q) => s + q[0], 0) / n.rel.length);
+    const cj = Math.round(n.rel.reduce((s, q) => s + q[1], 0) / n.rel.length);
+    seen.set(n.key, out.length);
+    out.push({ r, f, kites: n.rel, ci, cj, key: n.key });
+  }
+  return { list: out, byKey: seen };
+}
+function edgeKey(a, b) {
+  const s = p => Math.round(p[0] * 1000) / 1000 + ':' + Math.round(p[1] * 1000) / 1000;
+  const A = s(a), B = s(b);
+  return A < B ? A + '|' + B : B + '|' + A;
+}
+const nbrCache = new Map();
+function kiteNeighbors(i, j, k) {
+  const key = kkey(i, j, k);
+  if (nbrCache.has(key)) return nbrCache.get(key);
+  const P = kitePoly(i, j, k), C = kiteCen(i, j, k), out = [];
+  for (let e = 0; e < 4; e++) {
+    const a = P[e], b = P[(e + 1) % 4], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const d = [m[0] - C[0], m[1] - C[1]], L = Math.hypot(d[0], d[1]);
+    out.push(locateKite(m[0] + d[0] / L * 0.08, m[1] + d[1] / L * 0.08));
+  }
+  nbrCache.set(key, out);
+  return out;
+}
+/* Boundary of a tile: kite edges used once. */
+function tileGeometry(kites) {
+  const polys = kites.map(q => kitePoly(...q)), cnt = new Map(), seg = new Map();
+  for (const P of polys) for (let e = 0; e < 4; e++) {
+    const a = P[e], b = P[(e + 1) % 4], kk = edgeKey(a, b);
+    cnt.set(kk, (cnt.get(kk) || 0) + 1); seg.set(kk, [a, b]);
+  }
+  const boundary = [];
+  for (const [kk, n] of cnt) if (n === 1) boundary.push(kk);
+  return { polys, boundary, seg };
+}
+
+/* ---------- Patch state ---------- */
+class Patch {
+  constructor() { this.tiles = new Map(); this.occ = new Map(); this.nextId = 1; }
+  clone() { const p = new Patch(); for (const t of this.tiles.values()) p.add(t.s, t.kites, t.c); return p; }
+  fits(kites) { return kites.every(q => !this.occ.has(kkey(...q))); }
+  add(s, kites, c) {
+    if (!this.fits(kites)) return null;
+    const id = this.nextId++;
+    this.tiles.set(id, { id, s, kites, c });
+    for (const q of kites) this.occ.set(kkey(...q), id);
+    return id;
+  }
+  remove(id) {
+    const t = this.tiles.get(id); if (!t) return;
+    for (const q of t.kites) this.occ.delete(kkey(...q));
+    this.tiles.delete(id);
+  }
+  toJSON() { return [...this.tiles.values()].map(t => ({ s: t.s, c: t.c, k: t.kites })); }
+}
+const placeKites = (o, i, j) => o.kites.map(([di, dj, k]) => [di + i, dj + j, k]);
+
+/* ---------- Patch growth by backtracking ----------
+   Repeatedly covers the uncovered kite nearest the center (inside radius R),
+   trying every placement of every allowed tile; backtracks on dead ends.
+   A placement is rejected early if it leaves a neighbouring kite uncoverable. */
+function grow(patch, opts) {
+  const { orients, R, cx, cy, budgetMs = 8000, maxSteps = 300000, seed = 1 } = opts;
+  let rnd = seed >>> 0 || 1;
+  const rand = () => (rnd = (rnd * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const region = [];
+  const [hi, hj] = locateHex(cx, cy), span = Math.ceil(R / 3) + 2;
+  for (let i = hi - span; i <= hi + span; i++) for (let j = hj - span - 2; j <= hj + span + 2; j++)
+    for (let k = 0; k < 6; k++) {
+      const [x, y] = kiteCen(i, j, k), d = Math.hypot(x - cx, y - cy);
+      if (d <= R) region.push({ i, j, k, d });
+    }
+  region.sort((a, b) => a.d - b.d);
+  const inRegion = new Set(region.map(q => kkey(q.i, q.j, q.k)));
+  const byK = [[], [], [], [], [], []];
+  for (const { s, o } of orients) o.kites.forEach((q, n) => byK[q[2]].push({ s, o, q }));
+  const cands = (t, firstOnly) => {
+    const out = [];
+    for (const { s, o, q } of byK[t[2]]) {
+      const ks = placeKites(o, t[0] - q[0], t[1] - q[1]);
+      if (patch.fits(ks)) { out.push({ s, ks, c: o.f }); if (firstOnly) return out; }
+    }
+    return out;
+  };
+  const nextTarget = () => { for (const q of region) if (!patch.occ.has(kkey(q.i, q.j, q.k))) return [q.i, q.j, q.k]; return null; };
+  const tryPlace = c => {
+    const id = patch.add(c.s, c.ks, c.c);
+    if (id === null) return null;
+    for (const q of c.ks) for (const n of kiteNeighbors(...q)) {
+      const nk = kkey(...n);
+      if (inRegion.has(nk) && !patch.occ.has(nk) && cands(n, true).length === 0) { patch.remove(id); return null; }
+    }
+    return id;
+  };
+  const stack = [], t0 = performance.now();
+  let steps = 0, status = 'done';
+  const shuffle = a => { for (let n = a.length - 1; n > 0; n--) { const m = Math.floor(rand() * (n + 1)); [a[n], a[m]] = [a[m], a[n]]; } return a; };
+  outer: for (;;) {
+    if (++steps > maxSteps) { status = 'limit'; break; } // deterministic cap, so a seed always gives the same patch
+    if (steps % 64 === 0 && performance.now() - t0 > budgetMs) { status = 'timeout'; break; }
+    const t = nextTarget();
+    if (!t) break;
+    const list = shuffle(cands(t, false));
+    let placed = false;
+    for (let n = 0; n < list.length; n++) {
+      const id = tryPlace(list[n]);
+      if (id !== null) { stack.push({ list, n, id }); placed = true; break; }
+    }
+    if (placed) continue;
+    for (;;) { // backtrack
+      const top = stack.pop();
+      if (!top) { status = 'stuck'; break outer; }
+      patch.remove(top.id);
+      for (let n = top.n + 1; n < top.list.length; n++) {
+        const id = tryPlace(top.list[n]);
+        if (id !== null) { stack.push({ list: top.list, n, id }); continue outer; }
+      }
+    }
+  }
+  return { status, added: stack.length, steps };
+}
+
+/* ---------- Coronas ----------
+   Corona r = every tile that touches corona r-1 (along an edge or at a single vertex)
+   and is not already counted. Corona r is closed when, at every vertex on the outer
+   boundary of coronas 0..r-1, the tiles of coronas 0..r fill the full 360 degrees,
+   so the inner patch sits in the interior of the union (the Heesch condition). */
+const KITE_ANGLE = [60, 90, 120, 90]; // at hex center, edge midpoint, hex vertex, edge midpoint
+const vkey = p => Math.round(p[0] * 1000) / 1000 + ':' + Math.round(p[1] * 1000) / 1000;
+function tileVertices(kites) {
+  const ang = new Map();
+  for (const q of kites) kitePoly(...q).forEach((p, n) => { const k = vkey(p); ang.set(k, (ang.get(k) || 0) + KITE_ANGLE[n]); });
+  return ang; // vertex -> angle covered by this tile
+}
+function coronas(patch, seedId, maxRing = 10) {
+  const vt = new Map(), vtx = new Map();
+  for (const t of patch.tiles.values()) {
+    const a = tileVertices(t.kites); vtx.set(t.id, a);
+    for (const [v, deg] of a) if (deg < 360) { if (!vt.has(v)) vt.set(v, []); vt.get(v).push(t.id); }
+  }
+  const ring = new Map([[seedId, 0]]), rings = [[seedId]];
+  for (let r = 1; r <= maxRing; r++) {
+    const next = new Set();
+    for (const id of rings[r - 1]) for (const [v, deg] of vtx.get(id))
+      if (deg < 360) for (const o of vt.get(v)) if (!ring.has(o)) next.add(o);
+    if (!next.size) break;
+    for (const o of next) ring.set(o, r);
+    rings.push([...next]);
+  }
+  const closed = [], sum = new Map();
+  const addRing = q => { for (const id of rings[q]) for (const [v, deg] of vtx.get(id)) sum.set(v, (sum.get(v) || 0) + deg); };
+  addRing(0);
+  for (let r = 1; r < rings.length; r++) {
+    const open = [...sum].filter(([, deg]) => deg < 360).map(([v]) => v); // boundary of coronas 0..r-1
+    addRing(r);
+    closed.push(open.every(v => sum.get(v) >= 360));
+  }
+  return { ring, rings, closed };
+}
+
+/* Order-independent fingerprint of a patch: FNV-1a over the sorted tile kite lists. */
+function patchHash(patch) {
+  const keys = [...patch.tiles.values()].map(t => t.s + (t.c ? '*' : '') + ':' + t.kites.map(q => q.join(',')).sort().join(';')).sort();
+  let h = 0x811c9dc5;
+  for (const ch of keys.join('|')) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, '0');
+}
+if (typeof module !== 'undefined') module.exports = { S3, hexC, kitePoly, kiteCen, locateHex, locateKite, xformKite, normalize, buildOrients, tileGeometry, kiteNeighbors, Patch, placeKites, grow, coronas, kkey, edgeKey, patchHash };
+
+/* ---------- Shapes (kite lists on the kite grid) ----------
+   Recovered by enumerating every polykite up to 10 kites and matching the boundary
+   vertex-degree cycles in Table 1 of Jungck & Biswas (2025). Each match is unique. */
+const BUILTIN = {
+  hat:    { name: 'Hat', kites: [[0,0,0],[0,0,1],[0,0,2],[0,0,3],[0,1,0],[0,1,5],[1,0,3],[1,0,4]] },
+  turtle: { name: 'Turtle', kites: [[0,0,0],[0,0,1],[0,0,2],[0,0,5],[0,1,0],[0,1,5],[1,-1,2],[1,-1,3],[1,0,3],[1,0,4]] },
+  hare:   { name: 'Hare', kites: [[0,0,0],[0,0,1],[0,0,2],[0,0,5],[0,1,0],[0,1,5],[1,-1,2],[1,0,2],[1,0,3]] },
+  red:    { name: 'Red squirrel', kites: [[0,0,0],[0,0,1],[0,0,2],[0,1,3],[0,1,4],[1,0,3]] },
+  gray:   { name: 'Gray squirrel', kites: [[0,0,0],[0,0,1],[0,0,2],[0,0,3],[0,1,3],[0,1,4],[1,0,3]] },
+};
+const shapes = {};
+function registerShape(id, name, kites, custom) {
+  shapes[id] = { id, name, kites, custom: !!custom, orients: buildOrients(kites) };
+}
+for (const [id, s] of Object.entries(BUILTIN)) registerShape(id, s.name, s.kites);
+
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+(store.get('pk.custom') || []).forEach(s => { try { registerShape(s.id, s.name, s.kites, true); } catch (e) {} });
+
+/* ---------- Supertiles: saved groups of tiles ---------- */
+let supers = store.get('pk.supers') || [];
+const superCache = new Map();
+function superParts(sp, r, f) {
+  const key = sp.id + '/' + r + '/' + f;
+  if (superCache.has(key)) return superCache.get(key);
+  const parts = sp.parts.map(p => ({ s: p.s, c: p.c ^ f, kites: p.kites.map(q => xformKite(q[0], q[1], q[2], r, f)) }));
+  const all = parts.flatMap(p => p.kites);
+  const ci = Math.round(all.reduce((a, q) => a + q[0], 0) / all.length);
+  const cj = Math.round(all.reduce((a, q) => a + q[1], 0) / all.length);
+  const out = parts.map(p => ({ s: p.s, c: p.c, kites: p.kites.map(([i, j, k]) => [i - ci, j - cj, k]) }));
+  superCache.set(key, out);
+  return out;
+}
+
+/* ---------- App state ---------- */
+const st = {
+  patch: new Patch(),
+  undo: [],
+  mode: 'place',
+  tool: { kind: 'shape', id: 'hare' },
+  r: 0, f: 0,
+  sel: new Set(),
+  seed: null,
+  draft: new Set(),
+  log: [],
+  runs: [],
+  superLog: [],
+  hover: null,
+  view: { x: 0, y: 0, upp: 0.06 }, // world units per CSS pixel
+};
+const $ = s => document.querySelector(s);
+const svg = $('#board'), gGrid = $('#g-grid'), gTiles = $('#g-tiles'), gOver = $('#g-over');
+const NS = 'http://www.w3.org/2000/svg';
+
+function snapshot() { st.undo.push({ tiles: JSON.stringify(st.patch.toJSON()), log: st.log.length }); if (st.undo.length > 60) st.undo.shift(); }
+function restore(snap) {
+  const p = new Patch();
+  for (const t of JSON.parse(snap.tiles)) p.add(t.s, t.k, t.c);
+  st.patch = p; st.sel.clear(); st.seed = null; st.log.length = snap.log;
+}
+
+/* ---------- Reproducibility ----------
+   Every change to the board is logged as an operation. Grow runs store their full
+   parameters and seed; the search is capped by step count, not time, so replaying
+   the log from an empty board rebuilds the same patch. */
+const APP_VERSION = '0.2.2';
+const tileOp = parts => parts.map(p => ({ s: p.s, c: p.c, k: p.kites }));
+function logOp(op) { st.log.push(op); }
+function growOrients(op) {
+  const sh = shapes[op.shape];
+  return sh.orients.list.filter(o => !op.homo || o.f === op.f).map(o => ({ s: sh.id, o }));
+}
+function applyOp(patch, op) {
+  if (op.op === 'grow') return grow(patch, { orients: growOrients(op), R: op.R, cx: op.cx, cy: op.cy, seed: op.seed, maxSteps: op.maxSteps });
+  if (op.op === 'add') op.tiles.forEach(t => patch.add(t.s, t.k, t.c));
+  else if (op.op === 'remove') op.at.forEach(q => { const id = patch.occ.get(kkey(...q)); if (id) patch.remove(id); });
+  else if (op.op === 'clear') for (const id of [...patch.tiles.keys()]) patch.remove(id);
+}
+function buildRecord() {
+  const used = new Set([...st.patch.tiles.values()].map(t => t.s));
+  st.log.forEach(o => o.op === 'grow' && used.add(o.shape));
+  return {
+    app: 'Polykite Playground', version: APP_VERSION, created: new Date().toISOString(),
+    shapes: Object.fromEntries([...used].filter(id => shapes[id]).map(id => [id, { name: shapes[id].name, kites: shapes[id].kites }])),
+    log: st.log,
+    result: { tiles: st.patch.tiles.size, mirror: [...st.patch.tiles.values()].filter(t => t.c).length, hash: patchHash(st.patch) },
+    patch: st.patch.toJSON(),
+  };
+}
+function loadRecord(text) {
+  let rec;
+  try { rec = JSON.parse(text); } catch (e) { toast('That text is not valid JSON. Paste the whole record.'); return; }
+  if (!rec || !Array.isArray(rec.log)) { toast('No operation log found in this record.'); return; }
+  for (const [id, sh] of Object.entries(rec.shapes || {})) {
+    const same = shapes[id] && normalize(shapes[id].kites).key === normalize(sh.kites).key;
+    if (!same) registerShape(id, sh.name + (shapes[id] ? ' (from record)' : ''), sh.kites, true);
+  }
+  snapshot();
+  const p = new Patch();
+  for (const op of rec.log) applyOp(p, op);
+  const h = patchHash(p), want = rec.result && rec.result.hash;
+  st.patch = p; st.log = rec.log.slice(); st.sel.clear(); st.seed = null;
+  if (!want) toast(`Replayed ${rec.log.length} steps (${p.tiles.size} tiles). The record has no fingerprint to compare.`);
+  else if (h === want) toast(`Reproduced exactly: ${p.tiles.size} tiles, fingerprint ${h}.`);
+  else {
+    const q = new Patch(); (rec.patch || []).forEach(t => q.add(t.s, t.k, t.c)); st.patch = q;
+    toast(`Replay gave fingerprint ${h}, record says ${want}. Showing the saved tiles instead.`);
+  }
+  fitView();
+}
+
+/* ---------- Placement ---------- */
+function currentPlacement(px, py) {
+  const [hi, hj] = locateHex(px, py);
+  if (st.tool.kind === 'shape') {
+    const sh = shapes[st.tool.id]; if (!sh) return null;
+    const o = orientFor(sh);
+    return [{ s: sh.id, c: o.f, kites: placeKites(o, hi - o.ci, hj - o.cj) }];
+  }
+  const sp = supers.find(s => s.id === st.tool.id); if (!sp) return null;
+  return superParts(sp, st.r, st.f).map(p => ({ s: p.s, c: p.c, kites: p.kites.map(([i, j, k]) => [i + hi, j + hj, k]) }));
+}
+function orientFor(sh) {
+  const want = normalize(sh.kites.map(q => xformKite(q[0], q[1], q[2], st.r, st.f))).key;
+  return sh.orients.list[sh.orients.byKey.get(want)];
+}
+function placeAt(px, py) {
+  const parts = currentPlacement(px, py); if (!parts) return;
+  if (!parts.every(p => st.patch.fits(p.kites))) { toast('That spot overlaps existing tiles.'); return; }
+  snapshot();
+  const ids = parts.map(p => st.patch.add(p.s, p.kites, p.c));
+  logOp({ op: 'add', tiles: tileOp(parts) });
+  st.last = { x: px, y: py, ids, logIndex: st.log.length - 1 };
+  if (st.tool.kind === 'super') { const [hi, hj] = locateHex(px, py); st.superLog.push({ id: st.tool.id, r: st.r, f: st.f, i: hi, j: hj }); }
+  render();
+}
+function fillLattice() {
+  const log = st.superLog.filter(e => e.id === st.tool.id && e.r === st.r && e.f === st.f).slice(-3);
+  if (st.tool.kind !== 'super' || log.length < 3) { toast('Place three copies of the selected supertile, same orientation, then fill.'); return; }
+  const [a, b, c] = log, v1 = [b.i - a.i, b.j - a.j], v2 = [c.i - a.i, c.j - a.j];
+  if (v1[0] * v2[1] - v1[1] * v2[0] === 0) { toast('The three copies are in a line. Place the third one off that line.'); return; }
+  snapshot();
+  const sp = supers.find(s => s.id === st.tool.id), parts = superParts(sp, st.r, st.f);
+  let n = 0; const added = [];
+  for (let m = -7; m <= 7; m++) for (let q = -7; q <= 7; q++) {
+    const i = a.i + m * v1[0] + q * v2[0], j = a.j + m * v1[1] + q * v2[1];
+    const [x, y] = hexC(i, j); if (Math.hypot(x - a.i * 3, y - hexC(a.i, a.j)[1]) > 60) continue;
+    const ps = parts.map(p => ({ s: p.s, c: p.c, kites: p.kites.map(([di, dj, k]) => [di + i, dj + j, k]) }));
+    if (ps.every(p => st.patch.fits(p.kites))) { ps.forEach(p => { st.patch.add(p.s, p.kites, p.c); added.push(p); }); n++; }
+  }
+  if (added.length) logOp({ op: 'add', tiles: tileOp(added) });
+  toast(n ? `Added ${n} copies along the lattice.` : 'No room for more copies.');
+  render();
+}
+
+/* Rotate or mirror: if the tile just placed is still on the board, turn it in place. */
+function reorient(change) {
+  const L = st.last, fresh = L && L.logIndex === st.log.length - 1 && L.ids.every(id => st.patch.tiles.has(id));
+  if (!fresh || st.mode !== 'place') { change(); render(); return; }
+  const old = L.ids.map(id => st.patch.tiles.get(id));
+  L.ids.forEach(id => st.patch.remove(id));
+  st.log.pop();
+  for (let tries = 0; tries < 12; tries++) {
+    change();
+    const parts = currentPlacement(L.x, L.y);
+    if (parts && parts.every(p => st.patch.fits(p.kites))) {
+      L.ids = parts.map(p => st.patch.add(p.s, p.kites, p.c));
+      logOp({ op: 'add', tiles: tileOp(parts) }); L.logIndex = st.log.length - 1;
+      if (tries) toast('Skipped orientations that overlap neighbouring tiles.');
+      render(); return;
+    }
+  }
+  old.forEach(t => st.patch.add(t.s, t.kites, t.c)); logOp({ op: 'add', tiles: old.map(t => ({ s: t.s, c: t.c, k: t.kites })) });
+  toast('No other orientation fits in this spot.'); render();
+}
+
+/* ---------- Grow ---------- */
+function growPatch() {
+  const sh = shapes[st.tool.kind === 'shape' ? st.tool.id : 'hare'];
+  const homo = $('#homo').checked, step = +$('#radius').value;
+  const wantF = st.f;
+  const orients = sh.orients.list.filter(o => !homo || o.f === wantF).map(o => ({ s: sh.id, o }));
+  // Grow outward: cover the disk that reaches `step` units past the nearest gap from the view center.
+  const cx = st.view.x, cy = st.view.y, [hi, hj] = locateHex(cx, cy);
+  let gap = Infinity;
+  for (let i = hi - 30; i <= hi + 30; i++) for (let j = hj - 32; j <= hj + 32; j++) for (let k = 0; k < 6; k++) {
+    if (st.patch.occ.has(kkey(i, j, k))) continue;
+    const [x, y] = kiteCen(i, j, k), d = Math.hypot(x - cx, y - cy); if (d < gap) gap = d;
+  }
+  const R = Math.min((gap === Infinity ? 0 : gap) + step, 60);
+  const seedIn = $('#seed').value.trim();
+  const seed = seedIn === '' ? Math.floor(Math.random() * 1e9) : (parseInt(seedIn, 10) >>> 0);
+  const op = { op: 'grow', shape: sh.id, homo, f: homo ? wantF : null, step, R: +R.toFixed(4), cx: +cx.toFixed(4), cy: +cy.toFixed(4), seed, maxSteps: 300000 };
+  snapshot();
+  const before = st.patch.tiles.size;
+  const res = applyOp(st.patch, op);
+  const label = homo ? `same-handed ${sh.name.toLowerCase()}s` : `${sh.name.toLowerCase()}s and mirror images`;
+  if (res.status === 'stuck') restore(st.undo.pop());
+  else logOp(op);
+  st.runs.unshift({ shape: sh.name, homo, seed, R: op.R, status: res.status, added: res.status === 'stuck' ? 0 : st.patch.tiles.size - before, steps: res.steps, hash: patchHash(st.patch) });
+  st.runs.length = Math.min(st.runs.length, 12);
+  if (res.status === 'stuck') toast(`Search exhausted (seed ${seed}): ${label} cannot cover this disk around the current patch.`);
+  else if (res.status === 'timeout') toast(`Stopped on the time limit with ${res.added} tiles added. This run is not reproducible; try a smaller step.`);
+  else if (res.status === 'limit') toast(`Stopped at the step cap with ${res.added} tiles added (seed ${seed}).`);
+  else toast(`Added ${res.added} ${label} (seed ${seed}).`);
+  if (res.added) fitView(); else render();
+}
+
+/* ---------- Pointer & view ---------- */
+function toWorld(cx, cy) {
+  const r = svg.getBoundingClientRect(), v = st.view;
+  return [v.x + (cx - r.left - r.width / 2) * v.upp, v.y + (cy - r.top - r.height / 2) * v.upp];
+}
+const ptrs = new Map(); let drag = null;
+svg.addEventListener('pointerdown', e => {
+  svg.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, vx: st.view.x, vy: st.view.y, moved: false };
+  else { drag = null; pinch = pinchState(); }
+});
+let pinch = null;
+function pinchState() { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]), upp: st.view.upp }; }
+svg.addEventListener('pointermove', e => {
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 2 && pinch) {
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    st.view.upp = clampUpp(pinch.upp * pinch.d / Math.max(d, 1)); render(); return;
+  }
+  if (drag && ptrs.size === 1) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (drag.moved || Math.hypot(dx, dy) > 6) {
+      drag.moved = true;
+      st.view.x = drag.vx - dx * st.view.upp; st.view.y = drag.vy - dy * st.view.upp;
+      render(); return;
+    }
+  }
+  if (e.pointerType === 'mouse') { st.hover = toWorld(e.clientX, e.clientY); renderOverlay(); }
+});
+function endPtr(e) {
+  const wasClick = drag && !drag.moved && ptrs.size === 1;
+  ptrs.delete(e.pointerId);
+  if (ptrs.size < 2) pinch = null;
+  if (wasClick) click(...toWorld(e.clientX, e.clientY));
+  if (!ptrs.size) drag = null;
+}
+svg.addEventListener('pointerup', endPtr);
+svg.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); drag = null; pinch = null; });
+svg.addEventListener('pointerleave', () => { st.hover = null; renderOverlay(); });
+svg.addEventListener('wheel', e => {
+  e.preventDefault();
+  const before = toWorld(e.clientX, e.clientY);
+  st.view.upp = clampUpp(st.view.upp * Math.exp(e.deltaY * 0.0015));
+  const after = toWorld(e.clientX, e.clientY);
+  st.view.x += before[0] - after[0]; st.view.y += before[1] - after[1];
+  render();
+}, { passive: false });
+const clampUpp = u => Math.min(0.5, Math.max(0.012, u));
+
+function tileAt(x, y) { return st.patch.occ.get(kkey(...locateKite(x, y))); }
+function click(x, y) {
+  if (st.mode === 'place') placeAt(x, y);
+  else if (st.mode === 'select') {
+    const id = tileAt(x, y); if (!id) return;
+    st.sel.has(id) ? st.sel.delete(id) : st.sel.add(id); render();
+  } else if (st.mode === 'corona') {
+    const id = tileAt(x, y); st.seed = id || null; render();
+  } else if (st.mode === 'draw') {
+    const k = kkey(...locateKite(x, y));
+    st.draft.has(k) ? st.draft.delete(k) : st.draft.add(k); render();
+  } else if (st.mode === 'erase') {
+    const id = tileAt(x, y); if (!id) return; snapshot(); logOp({ op: 'remove', at: [st.patch.tiles.get(id).kites[0]] }); st.patch.remove(id); render();
+  }
+}
+
+/* ---------- Rendering ---------- */
+function polyPath(P) { return 'M' + P.map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join('L') + 'Z'; }
+function segPath(geo) { return geo.boundary.map(k => { const [a, b] = geo.seg.get(k); return `M${a[0].toFixed(3)} ${a[1].toFixed(3)}L${b[0].toFixed(3)} ${b[1].toFixed(3)}`; }).join(''); }
+function el(tag, attrs, parent) { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; }
+const geoCache = new WeakMap();
+function geoOf(t) { if (!geoCache.has(t)) geoCache.set(t, tileGeometry(t.kites)); return geoCache.get(t); }
+function colorClass(s) { return BUILTIN[s] ? 'c-' + s : 'c-custom'; }
+
+function render() {
+  const r = svg.getBoundingClientRect(), v = st.view;
+  const w = r.width * v.upp, h = r.height * v.upp;
+  svg.setAttribute('viewBox', `${v.x - w / 2} ${v.y - h / 2} ${w} ${h}`);
+  svg.style.setProperty('--sw', (v.upp * 1.6).toFixed(4));
+  // grid
+  gGrid.replaceChildren();
+  const [i0] = locateHex(v.x - w / 2, 0), [i1] = locateHex(v.x + w / 2, 0);
+  let d = '', n = 0;
+  if (v.upp < 0.2) for (let i = i0 - 1; i <= i1 + 1; i++) {
+    const jA = Math.floor((v.y - h / 2 - S3 * i) / (2 * S3)) - 1, jB = Math.ceil((v.y + h / 2 - S3 * i) / (2 * S3)) + 1;
+    for (let j = jA; j <= jB; j++) for (let k = 0; k < 6; k++) { if (++n > 9000) break; d += polyPath(kitePoly(i, j, k)); }
+  }
+  el('path', { d, class: 'grid' }, gGrid);
+  // tiles
+  gTiles.replaceChildren();
+  let co = null;
+  if (st.mode === 'corona' && st.seed && st.patch.tiles.has(st.seed)) co = coronas(st.patch, st.seed);
+  for (const t of st.patch.tiles.values()) {
+    const g = geoOf(t);
+    let cls = 'tile ' + colorClass(t.s) + (t.c ? ' mir' : '');
+    if (co) { const rg = co.ring.get(t.id); cls = 'tile ' + (rg === undefined ? 'ring-out' : 'ring' + Math.min(rg, 6)); }
+    if (st.sel.has(t.id)) cls += ' sel';
+    const grp = el('g', { class: cls }, gTiles);
+    el('path', { d: g.polys.map(polyPath).join(''), class: 'fill' }, grp);
+    el('path', { d: segPath(g), class: 'edge' }, grp);
+  }
+  renderOverlay();
+  renderPanel(co);
+}
+function renderOverlay() {
+  gOver.replaceChildren();
+  if (st.mode === 'place' && st.hover) {
+    const parts = currentPlacement(...st.hover);
+    if (parts) {
+      const ok = parts.every(p => st.patch.fits(p.kites));
+      for (const p of parts) {
+        const g = tileGeometry(p.kites), grp = el('g', { class: 'ghost ' + (ok ? colorClass(p.s) : 'bad') + (p.c ? ' mir' : '') }, gOver);
+        el('path', { d: g.polys.map(polyPath).join(''), class: 'fill' }, grp);
+        el('path', { d: segPath(g), class: 'edge' }, grp);
+      }
+    }
+  }
+  if (st.mode === 'draw' && st.draft.size) {
+    const ks = [...st.draft].map(s => s.split(',').map(Number)), g = tileGeometry(ks);
+    const grp = el('g', { class: 'draft' }, gOver);
+    el('path', { d: g.polys.map(polyPath).join(''), class: 'fill' }, grp);
+    el('path', { d: segPath(g), class: 'edge' }, grp);
+  }
+}
+
+/* ---------- Panel ---------- */
+function renderPanel(co) {
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === st.mode));
+  document.querySelectorAll('.only').forEach(n => n.hidden = !n.classList.contains('m-' + st.mode));
+  // palette
+  const pal = $('#palette'); pal.replaceChildren();
+  for (const sh of Object.values(shapes)) pal.appendChild(toolButton('shape', sh.id, sh.name, sh.kites.length + ' kites', colorClass(sh.id)));
+  const sl = $('#supers'); sl.replaceChildren();
+  supers.forEach(sp => sl.appendChild(toolButton('super', sp.id, sp.name, sp.parts.length + ' tiles', 'c-super')));
+  $('#supers-empty').hidden = supers.length > 0;
+  $('#orient').textContent = `${st.r * 60}°` + (st.f ? ' · mirror image' : '');
+  // stats
+  const tiles = [...st.patch.tiles.values()], mir = tiles.filter(t => t.c).length;
+  $('#stat-tiles').textContent = tiles.length;
+  $('#stat-mir').textContent = mir;
+  $('#stat-hand').textContent = !tiles.length ? '—' : (mir === 0 || mir === tiles.length) ? 'Homochiral' : 'Heterochiral';
+  $('#sel-count').textContent = st.sel.size;
+  $('#draft-count').textContent = st.draft.size;
+  // corona
+  $('#fingerprint').textContent = patchHash(st.patch);
+  $('#log-count').textContent = st.log.length;
+  $('#runs').innerHTML = st.runs.length ? '<table><thead><tr><th>Tile</th><th class="num">Seed</th><th class="num">Added</th><th>Result</th></tr></thead><tbody>' +
+    st.runs.map(r => `<tr><td>${r.shape}${r.homo ? ' · one hand' : ''}</td><td class="num">${r.seed}</td><td class="num">${r.added}</td><td>${{ done: 'covered', stuck: 'exhausted', limit: 'step cap', timeout: 'time limit' }[r.status]}</td></tr>`).join('') + '</tbody></table>'
+    : '<p class="muted">No runs yet.</p>';
+  const out = $('#corona-out'), info = $('#board-info');
+  info.hidden = st.mode !== 'corona';
+  if (co) {
+    let k = 0; while (k < co.closed.length && co.closed[k]) k++;
+    info.innerHTML = `<b>${co.rings[1].length} tiles touch the seed</b> · ${k} closed corona${k === 1 ? '' : 's'}<br><span>` +
+      co.rings.slice(1, 5).map((r, n) => `C${n + 1}: ${r.length}${co.closed[n] ? '' : ' open'}`).join(' · ') + '</span>';
+  } else info.innerHTML = 'Tap a tile to use it as the seed.';
+  if (!co) out.innerHTML = '<p class="muted">Tap a tile to use it as the seed.</p>';
+  else {
+    const rows = co.rings.slice(1).map((r, n) => `<tr><td><span class="sw ring${Math.min(n + 1, 6)}"></span>Corona ${n + 1}</td><td class="num">${r.length}</td><td>${co.closed[n] ? 'closed' : 'open'}</td></tr>`).join('');
+    let k = 0; while (k < co.closed.length && co.closed[k]) k++;
+    out.innerHTML = `<table><thead><tr><th>Ring</th><th class="num">Tiles</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="kv"><span>Tiles in corona 1 (this patch)</span><b class="num">${co.rings[1].length}</b></p>
+      <p class="kv"><span>Closed coronas in this patch</span><b class="num">${k}</b></p>
+      <p class="muted">A corona counts every tile touching the ring inside it, at an edge or a corner. Closed means the tiles fill 360° around every corner of the inner rings. The surround number is the smallest closed corona over all patches, so grow a few patches and compare.</p>`;
+  }
+}
+function toolButton(kind, id, name, meta, cls) {
+  const b = document.createElement('button');
+  b.className = 'toolbtn'; b.type = 'button';
+  b.setAttribute('aria-pressed', st.tool.kind === kind && st.tool.id === id);
+  b.innerHTML = `<svg viewBox="-6 -6 12 12" aria-hidden="true" class="${cls}">${miniShape(kind, id)}</svg><span><b>${name}</b><small>${meta}</small></span>`;
+  b.onclick = () => { st.tool = { kind, id }; if (st.mode !== 'place') st.mode = 'place'; render(); };
+  return b;
+}
+function miniShape(kind, id) {
+  const active = st.tool.kind === kind && st.tool.id === id;
+  const parts = kind === 'shape'
+    ? [{ kites: active ? shapes[id].kites.map(q => xformKite(q[0], q[1], q[2], st.r, st.f)) : shapes[id].kites, c: active ? st.f : 0 }]
+    : (active ? superParts(supers.find(s => s.id === id), st.r, st.f) : supers.find(s => s.id === id).parts);
+  const all = parts.flatMap(p => p.kites.map(q => kiteCen(...q)));
+  const cx = all.reduce((a, p) => a + p[0], 0) / all.length, cy = all.reduce((a, p) => a + p[1], 0) / all.length;
+  const ext = Math.max(...all.map(p => Math.max(Math.abs(p[0] - cx), Math.abs(p[1] - cy)))) + 2.2, s = 5 / ext;
+  return parts.map(p => {
+    const g = tileGeometry(p.kites), tf = P => P.map(([x, y]) => [(x - cx) * s, (y - cy) * s]);
+    const dd = g.boundary.map(k => { const [a, b] = g.seg.get(k).map(q => tf([q])[0]); return `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`; }).join('');
+    return `<g class="${p.c ? 'mir' : ''}"><path class="fill" d="${g.polys.map(P => polyPath(tf(P))).join('')}"/><path class="edge" d="${dd}" style="stroke-width:.35"/></g>`;
+  }).join('');
+}
+
+/* ---------- Controls ---------- */
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { st.mode = b.dataset.mode; render(); });
+$('#rot').onclick = () => reorient(() => { st.r = (st.r + 1) % 6; });
+$('#flip').onclick = () => reorient(() => { st.f ^= 1; });
+$('#undo').onclick = () => { if (st.undo.length) { restore(st.undo.pop()); st.last = null; render(); } };
+$('#clear').onclick = () => { if (!st.patch.tiles.size) return; snapshot(); logOp({ op: 'clear' }); st.patch = new Patch(); st.sel.clear(); st.seed = null; st.superLog = []; render(); toast('Board cleared. Undo brings it back.'); };
+$('#grow').onclick = growPatch;
+$('#radius').oninput = () => $('#radius-out').textContent = $('#radius').value;
+$('#fill').onclick = fillLattice;
+$('#zin').onclick = () => { st.view.upp = clampUpp(st.view.upp / 1.3); render(); };
+$('#zout').onclick = () => { st.view.upp = clampUpp(st.view.upp * 1.3); render(); };
+$('#fit').onclick = fitView;
+$('#save-super').onclick = () => {
+  if (!st.sel.size) { toast('Tap tiles in Select mode first.'); return; }
+  const parts = [...st.sel].map(id => st.patch.tiles.get(id)).map(t => ({ s: t.s, c: t.c, kites: t.kites }));
+  const id = 'sp' + Date.now().toString(36);
+  supers.push({ id, name: 'Supertile ' + (supers.length + 1), parts });
+  store.set('pk.supers', supers);
+  st.tool = { kind: 'super', id }; st.mode = 'place'; st.sel.clear();
+  toast('Saved. Place copies, then use Fill lattice to repeat it.'); render();
+};
+$('#del-sel').onclick = () => { if (!st.sel.size) return; snapshot(); logOp({ op: 'remove', at: [...st.sel].map(id => st.patch.tiles.get(id).kites[0]) }); st.sel.forEach(id => st.patch.remove(id)); st.sel.clear(); render(); };
+$('#clear-draft').onclick = () => { st.draft.clear(); render(); };
+$('#save-shape').onclick = () => {
+  const ks = [...st.draft].map(s => s.split(',').map(Number));
+  if (ks.length < 2) { toast('Tap at least two kites.'); return; }
+  const seen = new Set([kkey(...ks[0])]), q = [ks[0]];
+  while (q.length) for (const n of kiteNeighbors(...q.pop())) { const k = kkey(...n); if (st.draft.has(k) && !seen.has(k)) { seen.add(k); q.push(n); } }
+  if (seen.size !== ks.length) { toast('The kites must form one connected piece.'); return; }
+  const name = ($('#shape-name').value || '').trim() || 'Custom ' + (Object.values(shapes).filter(s => s.custom).length + 1);
+  const id = 'u' + Date.now().toString(36);
+  registerShape(id, name, normalize(ks).rel, true);
+  store.set('pk.custom', Object.values(shapes).filter(s => s.custom).map(s => ({ id: s.id, name: s.name, kites: s.kites })));
+  st.draft.clear(); st.tool = { kind: 'shape', id }; st.mode = 'place'; $('#shape-name').value = '';
+  toast(`Saved ${name} (${ks.length} kites).`); render();
+};
+$('#copy-record').onclick = async () => {
+  const text = JSON.stringify(buildRecord());
+  try { await navigator.clipboard.writeText(text); toast('Record copied. Save it as a .json file next to your results.'); }
+  catch (e) { const ta = $('#record-io'); ta.value = text; ta.select(); toast('Copy blocked here. The record is in the box; select it and copy.'); }
+};
+$('#load-record').onclick = () => { const t = $('#record-io').value.trim(); if (!t) { toast('Paste a record into the box first.'); return; } loadRecord(t); };
+$('#copy-svg').onclick = async () => {
+  const clone = svg.cloneNode(true);
+  clone.querySelector('#g-grid').remove(); clone.querySelector('#g-over').remove();
+  const src = svg.querySelectorAll('#g-tiles path'), dst = clone.querySelectorAll('#g-tiles path');
+  src.forEach((p, n) => { const cs = getComputedStyle(p); dst[n].setAttribute('fill', cs.fill); dst[n].setAttribute('stroke', cs.stroke); dst[n].setAttribute('stroke-width', cs.strokeWidth); dst[n].removeAttribute('class'); });
+  clone.setAttribute('xmlns', NS); clone.removeAttribute('style'); clone.removeAttribute('class');
+  const text = clone.outerHTML;
+  try { await navigator.clipboard.writeText(text); toast('SVG copied. Paste it into a .svg file or Inkscape.'); }
+  catch (e) { $('#svg-out').hidden = false; $('#svg-out').value = text; $('#svg-out').select(); toast('Copy blocked here. The SVG is in the box below; select it and copy.'); }
+};
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea')) return;
+  if (e.key === 'r') $('#rot').click();
+  else if (e.key === 'f') $('#flip').click();
+  else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); $('#undo').click(); }
+});
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3800); }
+function fitView() {
+  const tiles = [...st.patch.tiles.values()];
+  if (!tiles.length) { st.view = { x: 0, y: 0, upp: 0.06 }; render(); return; }
+  const pts = tiles.flatMap(t => t.kites.map(q => kiteCen(...q)));
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const r = svg.getBoundingClientRect();
+  st.view.x = (Math.min(...xs) + Math.max(...xs)) / 2; st.view.y = (Math.min(...ys) + Math.max(...ys)) / 2;
+  st.view.upp = clampUpp(Math.max((Math.max(...xs) - Math.min(...xs) + 6) / r.width, (Math.max(...ys) - Math.min(...ys) + 6) / r.height));
+  render();
+}
+new ResizeObserver(() => render()).observe(svg);
+
+/* ---------- Opening state: a patch of same-handed hares ---------- */
+{ const op = { op: 'grow', shape: 'hare', homo: true, f: 0, step: 15, R: 15, cx: 0, cy: 0, seed: 7, maxSteps: 300000 };
+  const res = applyOp(st.patch, op); logOp(op);
+  st.runs.push({ shape: 'Hare', homo: true, seed: 7, R: 15, status: res.status, added: st.patch.tiles.size, steps: res.steps, hash: patchHash(st.patch) }); }
+requestAnimationFrame(fitView);
+
+</script>

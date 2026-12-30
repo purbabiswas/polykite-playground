@@ -1,0 +1,125 @@
+{
+ "polykite_counts": {
+  "1": 1,
+  "2": 2,
+  "3": 4,
+  "4": 10,
+  "5": 27,
+  "6": 85,
+  "7": 262,
+  "8": 873,
+  "9": 2917,
+  "10": 10011
+ },
+ "kites": {
+  "hat": 8,
+  "turtle": 10,
+  "hare": 9,
+  "red": 6,
+  "gray": 7
+ },
+ "disk_fail_radius_one_hand": {
+  "hat": [
+   5.5,
+   5.5,
+   6.5,
+   6.5,
+   5.5,
+   5.5
+  ],
+  "turtle": [
+   8.0,
+   8.0,
+   7.0,
+   7.0,
+   7.0,
+   7.0
+  ],
+  "red": [
+   5.0,
+   5.0,
+   4.5,
+   4.5,
+   4.0,
+   4.0
+  ]
+ },
+ "coronas": {
+  "hat_1hand": {
+   "min": 6,
+   "n_minimal": 4
+  },
+  "hat_2hand": {
+   "min": 6,
+   "n_minimal": 35
+  },
+  "turtle_1hand": {
+   "min": 6,
+   "n_minimal": 4
+  },
+  "turtle_2hand": {
+   "min": 6,
+   "n_minimal": 29
+  },
+  "hare_1hand": {
+   "min": 9,
+   "n_minimal": 1
+  },
+  "hare_2hand": {
+   "min": 7,
+   "n_minimal": 12
+  },
+  "red_1hand": {
+   "min": null,
+   "n_minimal": 0
+  },
+  "red_2hand": {
+   "min": 6,
+   "n_minimal": 6
+  },
+  "gray_1hand": {
+   "min": 5,
+   "n_minimal": 1
+  },
+  "gray_2hand": {
+   "min": 5,
+   "n_minimal": 10
+  }
+ },
+ "periodic_one_hand": {
+  "hare": {
+   "index": 9,
+   "copies": 6,
+   "distinct": 1,
+   "groups": [
+    {
+     "6": 1,
+     "3": 2,
+     "2": 3
+    }
+   ]
+  },
+  "gray": {
+   "index": 7,
+   "copies": 6,
+   "distinct": 3,
+   "groups": [
+    {
+     "6": 1,
+     "3": 2,
+     "2": 3
+    },
+    {
+     "6": 1,
+     "3": 2,
+     "2": 3
+    },
+    {
+     "6": 0,
+     "3": 3,
+     "2": 0
+    }
+   ]
+  }
+ }
+}
